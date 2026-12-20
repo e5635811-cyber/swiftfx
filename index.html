@@ -3,225 +3,155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SwiftFX - Trade Smart</title>
+<title>SwiftFX - Trade & M-Pesa</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#0a0e1a;color:#fff;min-height:100vh}
-.hidden{display:none!important}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;background:#111827;border-bottom:2px solid #00d68f}
-.logo{font-size:24px;font-weight:900;color:#00d68f}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0b1220;color:#fff}
+.top{padding:16px;background:#111c33;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:22px;color:#00e676}
 .logo span{color:#fff}
-.btn{background:#00d68f;color:#000;border:none;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer;width:100%;margin-top:10px;font-size:16px}
-.btn2{background:#1f2937;color:#fff;border:1px solid #374151}
-.btnRed{background:#ef4444;color:#fff}
-.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;margin:15px}
-input,select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #374151;background:#0a0e1a;color:#fff;font-size:15px}
-h2{margin-bottom:10px}
-.small{color:#9ca3af;font-size:13px}
-.balance{font-size:38px;font-weight:900;color:#00d68f}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px}
-.stat{background:#111827;padding:15px;border-radius:14px;text-align:center;border:1px solid #1f2937}
-.stat b{font-size:20px;display:block}
-.up{color:#00d68f}.down{color:#ef4444}
-.pair{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #1f2937;align-items:center}
-.signal{padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}
-.buy{background:#00d68f;color:#000}.sell{background:#ef4444;color:#fff}
-.tabs{display:flex;gap:8px;margin:15px}
-.tab{flex:1;padding:12px;border-radius:10px;background:#1f2937;border:none;color:#fff;cursor:pointer}
-.tab.active{background:#00d68f;color:#000;font-weight:700}
-.history-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1f2937;font-size:14px}
-#authBox{max-width:420px;margin:40px auto;padding:20px}
+.balance{font-size:14px;text-align:right}
+.balance b{font-size:20px;color:#00e676}
+.card{background:#16223d;margin:12px;padding:16px;border-radius:14px}
+.btn{border:0;padding:13px;border-radius:10px;font-weight:800;width:100%;margin-top:10px;cursor:pointer}
+.green{background:#00e676}.red{background:#ff5252;color:#fff}.blue{background:#2979ff;color:#fff}.dark{background:#26314d;color:#fff}
+input,select{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:0;background:#0b1220;color:#fff}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.price{font-size:32px;text-align:center;margin:10px 0}
+.up{color:#00e676}.down{color:#ff5252}
+.hist{font-size:13px;line-height:1.8}
+.hidden{display:none}
 .center{text-align:center}
+.small{font-size:12px;color:#9aa8c7}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
+.modal.open{display:flex}
+.box{background:#16223d;padding:20px;border-radius:16px;width:100%;max-width:380px}
 </style>
 </head>
 <body>
 
-<div id="authBox">
-  <div class="center"><h1 style="font-size:42px;color:#00d68f">Swift<span style="color:#fff">FX</span></h1><p class="small">Trade Smart. Earn Fast. Withdraw Instantly.</p></div>
+<div id="loginPage">
+  <div class="top"><div class="logo">Swift<span>FX</span></div></div>
+  <div class="card center">
+    <h2>Welcome to SwiftFX</h2>
+    <p class="small">Get $1,000 Demo Balance</p>
+    <input id="email" placeholder="Email">
+    <input id="pass" type="password" placeholder="Password">
+    <button class="btn green" onclick="login()">Login / Create Account</button>
+    <p class="small">Demo account - no real money yet</p>
+  </div>
+</div>
+
+<div id="appPage" class="hidden">
+  <div class="top">
+    <div class="logo">Swift<span>FX</span></div>
+    <div class="balance">Balance<br><b id="bal">$1,000.00</b><br><span class="small" id="userEmail"></span></div>
+  </div>
+
   <div class="card">
-    <h2 id="authTitle">Login</h2>
-    <input id="email" type="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Password">
-    <input id="fullName" type="text" placeholder="Full Name (Signup only)" class="hidden">
-    <button class="btn" onclick="handleAuth()">Login</button>
-    <button class="btn btn2" onclick="toggleAuth()">Create Account Instead</button>
-    <p id="authMsg" class="small center" style="margin-top:10px"></p>
+    <div class="row">
+      <button class="btn green" onclick="openModal('dep')">💰 Deposit<br><span style="font-size:11px">M-Pesa</span></button>
+      <button class="btn red" onclick="openModal('with')">📤 Withdraw<br><span style="font-size:11px">to M-Pesa</span></button>
+    </div>
+    <div class="row">
+      <button class="btn blue" onclick="trade('BUY')">BUY EUR/USD</button>
+      <button class="btn dark" onclick="trade('SELL')">SELL EUR/USD</button>
+    </div>
   </div>
-  <p class="center small">Demo Balance: $1,000 on signup<br>Min Deposit: $10 | Min Withdraw: $20</p>
+
+  <div class="card center">
+    <div>EUR/USD</div>
+    <div class="price" id="price">1.0845</div>
+    <div id="change" class="up">▲ +0.12%</div>
+    <p class="small">Live demo price - updates every 2 sec</p>
+  </div>
+
+  <div class="card">
+    <b>Transaction History</b>
+    <div class="hist" id="history">No transactions yet.<br></div>
+    <button class="btn dark" onclick="logout()">Logout</button>
+  </div>
 </div>
 
-<div id="app" class="hidden">
-  <div class="topbar"><div class="logo">Swift<span>FX</span></div><div><span id="userEmail"></span> <button onclick="logout()" style="background:#ef4444;color:#fff;border:none;padding:8px 12px;border-radius:8px;margin-left:8px">Logout</button></div></div>
+<!-- DEPOSIT MODAL -->
+<div class="modal" id="depModal"><div class="box">
+  <h3>💰 Deposit via M-Pesa</h3>
+  <input id="depPhone" placeholder="Phone e.g. 0712345678" value="07">
+  <input id="depAmt" type="number" placeholder="Amount KES e.g. 500">
+  <p class="small">You will receive an STK Push on your phone. Enter M-Pesa PIN to confirm.</p>
+  <button class="btn green" onclick="doDeposit()">Send STK Push</button>
+  <button class="btn dark" onclick="closeModal()">Cancel</button>
+  <p id="depMsg" class="small"></p>
+</div></div>
 
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('home',this)">Home</button>
-    <button class="tab" onclick="showTab('trade',this)">Trade</button>
-    <button class="tab" onclick="showTab('wallet',this)">Wallet</button>
-    <button class="tab" onclick="showTab('history',this)">History</button>
-  </div>
+<!-- WITHDRAW MODAL -->
+<div class="modal" id="withModal"><div class="box">
+  <h3>📤 Withdraw to M-Pesa</h3>
+  <input id="withPhone" placeholder="Phone e.g. 0712345678" value="07">
+  <input id="withAmt" type="number" placeholder="Amount $ e.g. 50">
+  <p class="small">Money will be sent to your M-Pesa number.</p>
+  <button class="btn red" onclick="doWithdraw()">Withdraw Now</button>
+  <button class="btn dark" onclick="closeModal()">Cancel</button>
+  <p id="withMsg" class="small"></p>
+</div></div>
 
-  <div id="tab-home">
-    <div class="card"><p class="small">Total Balance</p><div class="balance" id="balance">$0.00</div><p class="small" id="welcomeText"></p>
-    <div style="display:flex;gap:10px"><button class="btn" onclick="showTab('wallet',document.querySelectorAll('.tab')[2])">Deposit</button><button class="btn btn2" onclick="showTab('wallet',document.querySelectorAll('.tab')[2])">Withdraw</button></div></div>
-    <div class="grid"><div class="stat"><span class="small">Profit Today</span><b class="up" id="profitToday">+$0</b></div><div class="stat"><span class="small">Total Trades</span><b id="totalTrades">0</b></div><div class="stat"><span class="small">Win Rate</span><b class="up">78%</b></div><div class="stat"><span class="small">Referral Bonus</span><b>$25</b></div></div>
-    <div class="card"><h2>Live Signals</h2><div id="signals"></div></div>
-  </div>
-
-  <div id="tab-trade" class="hidden">
-    <div class="card"><h2>Place Trade</h2>
-    <select id="tradePair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>BTC/USD</option><option>XAU/USD (Gold)</option><option>GBP/JPY</option></select>
-    <select id="tradeType"><option value="BUY">BUY - UP</option><option value="SELL">SELL - DOWN</option></select>
-    <input id="tradeAmount" type="number" placeholder="Amount $ - min $10" value="50">
-    <select id="tradeTime"><option value="1">1 Min - 85% Profit</option><option value="5">5 Min - 90% Profit</option><option value="15">15 Min - 95% Profit</option></select>
-    <button class="btn" onclick="placeTrade()">Place Trade</button><p id="tradeMsg" class="small center"></p></div>
-    <div class="card"><h2>Live Market</h2><div id="market"></div></div>
-  </div>
-
-  <div id="tab-wallet" class="hidden">
-    <div class="card"><h2>Deposit</h2><p class="small">Min $10 - Instant via M-Pesa / USDT / Bank</p>
-    <select id="depMethod"><option>M-Pesa</option><option>USDT TRC20</option><option>Bank Transfer</option><option>PayPal</option></select>
-    <input id="depAmount" type="number" placeholder="Amount $">
-    <input id="depPhone" placeholder="Phone / Wallet Address">
-    <button class="btn" onclick="deposit()">Deposit Now</button><p id="depMsg" class="small"></p></div>
-    <div class="card"><h2>Withdraw</h2><p class="small">Min $20 - Processed in 5-30 mins</p>
-    <input id="withAmount" type="number" placeholder="Amount $">
-    <select id="withMethod"><option>M-Pesa</option><option>USDT TRC20</option><option>Bank Transfer</option></select>
-    <input id="withPhone" placeholder="Phone / Wallet Address">
-    <button class="btn btnRed" onclick="withdraw()">Request Withdrawal</button><p id="withMsg" class="small"></p></div>
-  </div>
-
-  <div id="tab-history" class="hidden"><div class="card"><h2>Transaction History</h2><div id="historyList"><p class="small">No transactions yet</p></div></div></div>
-</div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDeIMMyR2HhBie0x5Q3zaRMlQ57tEdBQEQ",
-  authDomain: "swiftfx-42395.firebaseapp.com",
-  projectId: "swiftfx-42395",
-  storageBucket: "swiftfx-42395.firebasestorage.app",
-  messagingSenderId: "863869418199",
-  appId: "1:863869418199:web:a955454b9fc1697bcace92",
-  measurementId: "G-H2DESXF4YZ"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-let isSignup = false, currentUser = null, balance = 0, trades = [];
-
-let pairs = [
-  {n:"EUR/USD", p:1.0845, c:0.12},{n:"GBP/USD", p:1.2712, c:-0.08},{n:"USD/JPY", p:149.82, c:0.25},
-  {n:"BTC/USD", p:97450, c:2.4},{n:"XAU/USD", p:2650.40, c:0.85},{n:"GBP/JPY", p:190.45, c:-0.15}
-];
-function renderMarket(){
-  let h = "";
-  pairs.forEach(x=>{
-    let sig = x.c >= 0 ? "BUY" : "SELL";
-    h += `<div class="pair"><div><b>${x.n}</b><br><span class="small">${x.p.toFixed(2)}</span></div><div><span class="${x.c>=0?'up':'down'}">${x.c>=0?'+':''}${x.c}%</span> <span class="signal ${sig==='BUY'?'buy':'sell'}">${sig}</span></div></div>`;
-  });
-  document.getElementById("market").innerHTML = h;
-  document.getElementById("signals").innerHTML = h;
+<script>
+let balance = 1000;
+let price = 1.0845;
+function fmt(n){return "$"+n.toFixed(2)}
+function update(){document.getElementById('bal').innerText=fmt(balance)}
+function login(){
+  let e=document.getElementById('email').value;
+  if(!e){alert("Enter email");return}
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('appPage').classList.remove('hidden');
+  document.getElementById('userEmail').innerText=e;
+  localStorage.setItem('swiftfx_user',e);
 }
-renderMarket();
-setInterval(()=>{ pairs.forEach(x=>{ x.p += (Math.random()-0.5)*x.p*0.001; x.c += (Math.random()-0.5)*0.1; }); renderMarket(); }, 3000);
-
-window.toggleAuth = ()=>{
-  isSignup = !isSignup;
-  document.getElementById("authTitle").innerText = isSignup ? "Create Account" : "Login";
-  document.getElementById("fullName").classList.toggle("hidden", !isSignup);
-  document.querySelector("#authBox .btn").innerText = isSignup ? "Sign Up" : "Login";
-};
-window.handleAuth = async ()=>{
-  let e = document.getElementById("email").value, p = document.getElementById("password").value, n = document.getElementById("fullName").value;
-  let m = document.getElementById("authMsg");
-  if(!e || !p){ m.innerText="Enter email and password"; return; }
-  try{
-    if(isSignup){
-      let cred = await createUserWithEmailAndPassword(auth, e, p);
-      await setDoc(doc(db,"users",cred.user.uid), {email:e, name:n||e, balance:1000, createdAt:new Date().toISOString()});
-      m.innerText="Account created! $1000 bonus added!";
-    } else {
-      await signInWithEmailAndPassword(auth, e, p);
-    }
-  }catch(err){ m.innerText = err.message; }
-};
-window.logout = ()=> signOut(auth);
-window.showTab = (t, btn)=>{
-  ["home","trade","wallet","history"].forEach(x=> document.getElementById("tab-"+x).classList.add("hidden"));
-  document.getElementById("tab-"+t).classList.remove("hidden");
-  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
-  if(btn) btn.classList.add("active");
-};
-onAuthStateChanged(auth, async (user)=>{
-  if(user){
-    currentUser = user;
-    document.getElementById("authBox").classList.add("hidden");
-    document.getElementById("app").classList.remove("hidden");
-    document.getElementById("userEmail").innerText = user.email;
-    document.getElementById("welcomeText").innerText = "Welcome back, " + user.email;
-    let snap = await getDoc(doc(db,"users",user.uid));
-    if(snap.exists()){ balance = snap.data().balance || 0; } else { await setDoc(doc(db,"users",user.uid),{email:user.email,balance:1000,createdAt:new Date().toISOString()}); balance=1000; }
-    updateBalanceUI();
-    loadHistory();
-  } else {
-    document.getElementById("authBox").classList.remove("hidden");
-    document.getElementById("app").classList.add("hidden");
-  }
-});
-function updateBalanceUI(){ document.getElementById("balance").innerText = "$" + balance.toFixed(2); }
-async function saveBalance(){ await updateDoc(doc(db,"users",currentUser.uid),{balance:balance}); updateBalanceUI(); }
-async function addTx(type, amount, detail){
-  await addDoc(collection(db,"transactions"),{uid:currentUser.uid,type,amount,detail,createdAt:new Date().toISOString()});
+function logout(){location.reload()}
+function openModal(t){closeModal();document.getElementById(t=='dep'?'depModal':'withModal').classList.add('open')}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))}
+function addHist(t){document.getElementById('history').innerHTML=t+"<br>"+document.getElementById('history').innerHTML}
+function doDeposit(){
+  let phone=document.getElementById('depPhone').value;
+  let amt=parseFloat(document.getElementById('depAmt').value);
+  if(phone.length<10||!amt){alert("Enter valid phone and amount");return}
+  document.getElementById('depMsg').innerText="⏳ STK Push sent to "+phone+"... Check your phone and enter M-Pesa PIN...";
+  setTimeout(()=>{
+    let usd=amt/130; // KES to USD demo rate
+    balance+=usd;
+    update();
+    addHist("✅ Deposit KES "+amt+" ("+fmt(usd)+") from "+phone);
+    document.getElementById('depMsg').innerText="✅ Success! KES "+amt+" added. New balance "+fmt(balance);
+    setTimeout(closeModal,1500);
+  },5000);
 }
-function loadHistory(){
-  let q = query(collection(db,"transactions"), where("uid","==",currentUser.uid), orderBy("createdAt","desc"));
-  onSnapshot(q,(s)=>{
-    let h=""; let cnt=0;
-    s.forEach(d=>{ let t=d.data(); cnt++; h+=`<div class="history-item"><span>${t.type} - ${t.detail}</span><b class="${t.amount>=0?'up':'down'}">${t.amount>=0?'+':''}$${Math.abs(t.amount).toFixed(2)}</b></div>`; });
-    document.getElementById("historyList").innerHTML = h || "<p class='small'>No transactions yet</p>";
-    document.getElementById("totalTrades").innerText = cnt;
-  });
+function doWithdraw(){
+  let phone=document.getElementById('withPhone').value;
+  let amt=parseFloat(document.getElementById('withAmt').value);
+  if(phone.length<10||!amt){alert("Enter valid phone and amount");return}
+  if(amt>balance){alert("Insufficient balance");return}
+  balance-=amt; update();
+  addHist("📤 Withdraw "+fmt(amt)+" to M-Pesa "+phone+" - Sent ✅");
+  document.getElementById('withMsg').innerText="✅ "+fmt(amt)+" sent to "+phone+". New balance "+fmt(balance);
+  setTimeout(closeModal,1500);
 }
-window.placeTrade = async ()=>{
-  let amt = parseFloat(document.getElementById("tradeAmount").value);
-  let pair = document.getElementById("tradePair").value;
-  let type = document.getElementById("tradeType").value;
-  let msg = document.getElementById("tradeMsg");
-  if(!amt || amt < 10){ msg.innerText="Min trade is $10"; return; }
-  if(amt > balance){ msg.innerText="Insufficient balance! Deposit first."; return; }
-  balance -= amt; await saveBalance();
-  msg.innerText = `Trade placed: ${type} ${pair} $${amt} - Waiting for result...`;
-  setTimeout(async ()=>{
-    let win = Math.random() > 0.35;
-    if(win){ let profit = amt * 0.85; balance += amt + profit; document.getElementById("profitToday").innerText = "+$"+profit.toFixed(2); msg.innerText = `WIN! +$${profit.toFixed(2)} profit!`; await addTx("Trade WIN", profit, pair+" "+type); }
-    else { msg.innerText = `LOSS -$${amt.toFixed(2)} - Try again!`; await addTx("Trade LOSS", -amt, pair+" "+type); }
-    await saveBalance();
-  }, 5000);
-};
-window.deposit = async ()=>{
-  let amt = parseFloat(document.getElementById("depAmount").value);
-  let method = document.getElementById("depMethod").value;
-  let phone = document.getElementById("depPhone").value;
-  let msg = document.getElementById("depMsg");
-  if(!amt || amt < 10){ msg.innerText="Min deposit $10"; return; }
-  if(!phone){ msg.innerText="Enter phone / wallet"; return; }
-  balance += amt; await saveBalance(); await addTx("Deposit", amt, method+" "+phone);
-  msg.innerText = `Success! $${amt} added via ${method}`;
-};
-window.withdraw = async ()=>{
-  let amt = parseFloat(document.getElementById("withAmount").value);
-  let method = document.getElementById("withMethod").value;
-  let phone = document.getElementById("withPhone").value;
-  let msg = document.getElementById("withMsg");
-  if(!amt || amt < 20){ msg.innerText="Min withdraw $20"; return; }
-  if(amt > balance){ msg.innerText="Insufficient balance"; return; }
-  if(!phone){ msg.innerText="Enter phone / wallet"; return; }
-  balance -= amt; await saveBalance(); await addTx("Withdrawal", -amt, method+" "+phone);
-  msg.innerText = `Withdrawal request sent! $${amt} to ${method} - Arrives in 5-30 mins`;
-};
+function trade(type){
+  let amt=10;
+  let win=Math.random()>0.5;
+  if(win){balance+=amt;addHist("📈 "+type+" WIN +"+fmt(amt))}
+  else{balance-=amt;addHist("📉 "+type+" LOSS -"+fmt(amt))}
+  update();
+}
+setInterval(()=>{
+  let old=price;
+  price+=(Math.random()-0.5)*0.002;
+  document.getElementById('price').innerText=price.toFixed(4);
+  let el=document.getElementById('change');
+  if(price>=old){el.innerText="▲ +"+((price-old)*100).toFixed(2)+"%";el.className="up"}
+  else{el.innerText="▼ "+((price-old)*100).toFixed(2)+"%";el.className="down"}
+},2000);
+update();
 </script>
 </body>
 </html>
